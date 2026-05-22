@@ -1,0 +1,98 @@
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/modules-system/prisma/generated/prisma"
+  moduleFormat = "cjs"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Comments {
+  id        Int       @id @default(autoincrement())
+  userId    Int?
+  imageId   Int?
+  content   String?   @db.Text
+  deletedBy Int       @default(0)
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime? @db.Timestamp(0)
+  createdAt DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt DateTime  @default(now()) @db.Timestamp(0)
+  Users     Users?    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "Comments_ibfk_1")
+  Images    Images?   @relation(fields: [imageId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "Comments_ibfk_2")
+
+  @@index([imageId], map: "imageId")
+  @@index([userId], map: "userId")
+}
+
+model Images {
+  id          Int           @id @default(autoincrement())
+  imageName   String?       @db.Text
+  title       String?       @db.Text
+  url         String?       @db.Text
+  description String?       @db.Text
+  userId      Int?
+  deletedBy   Int           @default(0)
+  isDeleted   Boolean       @default(false)
+  deletedAt   DateTime?     @db.Timestamp(0)
+  createdAt   DateTime      @default(now()) @db.Timestamp(0)
+  updatedAt   DateTime      @default(now()) @db.Timestamp(0)
+  Comments    Comments[]
+  Users       Users?        @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "Images_ibfk_1")
+  SavedImages SavedImages[]
+
+  @@index([userId], map: "userId")
+}
+
+model SavedImages {
+  id        Int       @id @default(autoincrement())
+  userId    Int?
+  imageId   Int?
+  deletedBy Int       @default(0)
+  isDeleted Boolean   @default(false)
+  deletedAt DateTime? @db.Timestamp(0)
+  createdAt DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt DateTime  @default(now()) @db.Timestamp(0)
+  Users     Users?    @relation(fields: [userId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "SavedImages_ibfk_1")
+  Images    Images?   @relation(fields: [imageId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "SavedImages_ibfk_2")
+
+  @@index([imageId], map: "imageId")
+  @@index([userId], map: "userId")
+}
+
+model Users {
+  id                                 Int           @id @default(autoincrement())
+  email                              String        @unique(map: "email") @db.VarChar(255)
+  fullName                           String?       @db.VarChar(255)
+  age                                Int?
+  avatar                             String?       @db.Text
+  gender                             String?       @db.VarChar(255)
+  address                            String?       @db.VarChar(255)
+  password                           String        @db.VarChar(255)
+  deletedBy                          Int           @default(0)
+  isDeleted                          Boolean       @default(false)
+  deletedAt                          DateTime?     @db.Timestamp(0)
+  createdAt                          DateTime      @default(now()) @db.Timestamp(0)
+  updatedAt                          DateTime      @default(now()) @db.Timestamp(0)
+  Comments                           Comments[]
+  Follows_Follows_followerIdToUsers  Follows[]     @relation("Follows_followerIdToUsers")
+  Follows_Follows_followingIdToUsers Follows[]     @relation("Follows_followingIdToUsers")
+  Images                             Images[]
+  SavedImages                        SavedImages[]
+}
+
+model Follows {
+  id                               Int       @id @default(autoincrement())
+  followerId                       Int?
+  followingId                      Int?
+  deletedBy                        Int       @default(0)
+  isDeleted                        Boolean   @default(false)
+  deletedAt                        DateTime? @db.Timestamp(0)
+  createdAt                        DateTime  @default(now()) @db.Timestamp(0)
+  updatedAt                        DateTime  @default(now()) @db.Timestamp(0)
+  Users_Follows_followerIdToUsers  Users?    @relation("Follows_followerIdToUsers", fields: [followerId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "Follows_ibfk_1")
+  Users_Follows_followingIdToUsers Users?    @relation("Follows_followingIdToUsers", fields: [followingId], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "Follows_ibfk_2")
+
+  @@index([followerId], map: "followerId")
+  @@index([followingId], map: "followingId")
+}
